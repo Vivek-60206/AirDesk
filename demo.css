@@ -283,7 +283,8 @@
 .desktop-icon:hover,
 .desktop-icon:focus-visible,
 .desktop-window button:focus-visible,
-.desktop-taskbar button:focus-visible {
+.desktop-taskbar button:focus-visible,
+[data-gesture-target].gesture-hover {
   border-color: #cbb68b88;
   background: #cbb68b22;
   outline: none;

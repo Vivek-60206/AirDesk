@@ -1,9 +1,62 @@
 const TASKS_MODULE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2/vision_bundle.mjs";
 const TASKS_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2/wasm";
 const GESTURE_MODEL = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
-const MAX_INFERENCE_WIDTH = 480;
-const MAX_INFERENCE_HEIGHT = 360;
-const MIN_INFERENCE_INTERVAL_MS = 50;
+const MAX_INFERENCE_WIDTH = 320;
+const MAX_INFERENCE_HEIGHT = 240;
+const MIN_INFERENCE_INTERVAL_MS = 28;
+
+// Compact ergonomic active zone (palm center) so small hand movements reach
+// every corner and the taskbar without leaving the camera frame.
+const ACTIVE_AREA = {
+  left: 0.26,
+  right: 0.74,
+  top: 0.22,
+  bottom: 0.68,
+};
+
+const PINCH_START_RATIO = 0.45;
+const PINCH_RELEASE_RATIO = 0.60;
+
+class OneEuroFilter {
+  constructor(minCutoff = 2.4, beta = 0.45, derivativeCutoff = 1.0) {
+    this.minCutoff = minCutoff;
+    this.beta = beta;
+    this.derivativeCutoff = derivativeCutoff;
+    this.prevValue = null;
+    this.prevDerivative = 0;
+    this.prevTime = null;
+  }
+
+  static alpha(cutoff, dt) {
+    const tau = 1 / (2 * Math.PI * cutoff);
+    return 1 / (1 + tau / dt);
+  }
+
+  update(value, timestampSec) {
+    if (this.prevValue === null || this.prevTime === null) {
+      this.prevValue = value;
+      this.prevTime = timestampSec;
+      return value;
+    }
+    const dt = Math.max(timestampSec - this.prevTime, 0.001);
+    const derivative = (value - this.prevValue) / dt;
+    const dAlpha = OneEuroFilter.alpha(this.derivativeCutoff, dt);
+    const filteredDerivative = dAlpha * derivative + (1 - dAlpha) * this.prevDerivative;
+    const cutoff = this.minCutoff + this.beta * Math.abs(filteredDerivative);
+    const vAlpha = OneEuroFilter.alpha(cutoff, dt);
+    const filtered = vAlpha * value + (1 - vAlpha) * this.prevValue;
+    this.prevValue = filtered;
+    this.prevDerivative = filteredDerivative;
+    this.prevTime = timestampSec;
+    return filtered;
+  }
+
+  reset() {
+    this.prevValue = null;
+    this.prevDerivative = 0;
+    this.prevTime = null;
+  }
+}
 
 const video = document.querySelector("#camera-video");
 const canvas = document.querySelector("#landmark-canvas");
@@ -37,13 +90,21 @@ const HAND_CONNECTIONS = [
   [13, 17], [17, 18], [18, 19], [19, 20], [0, 17],
 ];
 
+const filterX = new OneEuroFilter();
+const filterY = new OneEuroFilter();
+
 let activeStream = null;
 let recognizer = null;
 let animationFrame = 0;
 let sessionId = 0;
 let lastInferenceAt = 0;
 let previousVideoTime = -1;
+let pinchActive = false;
 let previousPinch = false;
+let lockedPosition = null;
+let lastCursorPos = null;
+let hoveredTarget = null;
+let lastVolumeGestureAt = 0;
 let totalClicks = 0;
 let demoVolume = 6;
 
@@ -52,11 +113,24 @@ function setStatus(state, message) {
   stateText.textContent = message;
 }
 
+function resetTrackingState() {
+  filterX.reset();
+  filterY.reset();
+  pinchActive = false;
+  previousPinch = false;
+  lockedPosition = null;
+  lastCursorPos = null;
+  if (hoveredTarget) {
+    hoveredTarget.classList.remove("gesture-hover");
+    hoveredTarget = null;
+  }
+}
+
 function drawLandmarks(handLandmarks) {
   context.clearRect(0, 0, canvas.width, canvas.height);
   if (!handLandmarks) return;
 
-  context.lineWidth = Math.max(2, canvas.width / 320);
+  context.lineWidth = Math.max(2, canvas.width / 220);
   context.strokeStyle = "rgba(203, 182, 139, .86)";
   context.fillStyle = "#f1d89f";
   for (const [start, end] of HAND_CONNECTIONS) {
@@ -66,12 +140,58 @@ function drawLandmarks(handLandmarks) {
     context.stroke();
   }
 
-  const radius = Math.max(2, canvas.width / 150);
+  const radius = Math.max(2, canvas.width / 110);
   for (const point of handLandmarks) {
     context.beginPath();
     context.arc(point.x * canvas.width, point.y * canvas.height, radius, 0, Math.PI * 2);
     context.fill();
   }
+}
+
+function getPalmAnchor(handLandmarks) {
+  const palmIndices = [0, 5, 9, 13, 17];
+  let sumX = 0;
+  let sumY = 0;
+  for (const idx of palmIndices) {
+    sumX += handLandmarks[idx].x;
+    sumY += handLandmarks[idx].y;
+  }
+  return {
+    x: 1 - sumX / palmIndices.length,
+    y: sumY / palmIndices.length,
+  };
+}
+
+function mapActiveZone(anchor, timestampSec) {
+  const rawX = (anchor.x - ACTIVE_AREA.left) / (ACTIVE_AREA.right - ACTIVE_AREA.left);
+  const rawY = (anchor.y - ACTIVE_AREA.top) / (ACTIVE_AREA.bottom - ACTIVE_AREA.top);
+  const clampedX = Math.max(0.01, Math.min(0.99, rawX));
+  const clampedY = Math.max(0.01, Math.min(0.99, rawY));
+  return {
+    x: Math.max(0.01, Math.min(0.99, filterX.update(clampedX, timestampSec))),
+    y: Math.max(0.01, Math.min(0.99, filterY.update(clampedY, timestampSec))),
+  };
+}
+
+function detectPinch(handLandmarks) {
+  const w = inferenceCanvas.width || 320;
+  const h = inferenceCanvas.height || 240;
+  const palmWidth = Math.hypot(
+    (handLandmarks[5].x - handLandmarks[17].x) * w,
+    (handLandmarks[5].y - handLandmarks[17].y) * h,
+  );
+  if (palmWidth <= 1) return false;
+  const tipDist = Math.hypot(
+    (handLandmarks[4].x - handLandmarks[8].x) * w,
+    (handLandmarks[4].y - handLandmarks[8].y) * h,
+  );
+  const ratio = tipDist / palmWidth;
+  if (!pinchActive && ratio < PINCH_START_RATIO) {
+    pinchActive = true;
+  } else if (pinchActive && ratio > PINCH_RELEASE_RATIO) {
+    pinchActive = false;
+  }
+  return pinchActive;
 }
 
 function findPlaygroundTarget(x, y) {
@@ -83,25 +203,60 @@ function findPlaygroundTarget(x, y) {
   return target && playground.contains(target) ? target : null;
 }
 
-function updatePlayground(handLandmarks, pinching) {
-  const tip = handLandmarks[8];
-  const x = Math.max(0.02, Math.min(0.98, 1 - tip.x));
-  const y = Math.max(0.02, Math.min(0.98, tip.y));
-  cursor.style.left = `${x * 100}%`;
-  cursor.style.top = `${y * 100}%`;
+function updatePlayground(handLandmarks, pinching, nowMs) {
+  let pos;
+  if (pinching) {
+    if (!previousPinch) {
+      lockedPosition = lastCursorPos || mapActiveZone(getPalmAnchor(handLandmarks), nowMs / 1000);
+    }
+    pos = lockedPosition;
+  } else {
+    lockedPosition = null;
+    pos = mapActiveZone(getPalmAnchor(handLandmarks), nowMs / 1000);
+  }
+  lastCursorPos = pos;
+
+  cursor.style.left = `${pos.x * 100}%`;
+  cursor.style.top = `${pos.y * 100}%`;
   cursor.classList.add("visible");
   cursor.classList.toggle("pinch", pinching);
   cursorLabel.textContent = pinching ? "PINCH" : "VIRTUAL CURSOR";
-  coordinates.textContent = `X ${Math.round(x * 100)} / Y ${Math.round(y * 100)}`;
+  coordinates.textContent = `X ${Math.round(pos.x * 100)} / Y ${Math.round(pos.y * 100)}`;
 
-  if (pinching && !previousPinch) {
-    const target = findPlaygroundTarget(x, y);
-    if (target) target.click();
+  const target = findPlaygroundTarget(pos.x, pos.y);
+  if (hoveredTarget && hoveredTarget !== target) {
+    hoveredTarget.classList.remove("gesture-hover");
+  }
+  if (target) {
+    target.classList.add("gesture-hover");
+  }
+  hoveredTarget = target;
+
+  if (pinching && !previousPinch && target) {
+    target.click();
   }
   previousPinch = pinching;
 }
 
-function renderResult(result) {
+function handleGestureShortcut(category, nowMs) {
+  if (!category || category.score < 0.6) return;
+  if (nowMs - lastVolumeGestureAt < 500) return;
+  if (category.categoryName === "Thumb_Up") {
+    lastVolumeGestureAt = nowMs;
+    demoVolume = Math.min(10, demoVolume + 1);
+    const level = document.querySelector("#demo-volume-level");
+    if (level) level.textContent = String(demoVolume);
+    desktopTaskbarStatus.textContent = `Volume ${demoVolume}/10`;
+  } else if (category.categoryName === "Thumb_Down") {
+    lastVolumeGestureAt = nowMs;
+    demoVolume = Math.max(0, demoVolume - 1);
+    const level = document.querySelector("#demo-volume-level");
+    if (level) level.textContent = String(demoVolume);
+    desktopTaskbarStatus.textContent = `Volume ${demoVolume}/10`;
+  }
+}
+
+function renderResult(result, nowMs) {
   const hand = result.landmarks?.[0];
   if (!hand) {
     drawLandmarks(null);
@@ -110,7 +265,7 @@ function renderResult(result) {
     coordinates.textContent = "X — / Y —";
     gestureName.textContent = "No hand";
     gestureConfidence.textContent = "—";
-    previousPinch = false;
+    resetTrackingState();
     return;
   }
 
@@ -119,12 +274,11 @@ function renderResult(result) {
   gestureName.textContent = category?.categoryName?.replaceAll("_", " ") || "Hand detected";
   gestureConfidence.textContent = category ? `${Math.round(category.score * 100)}%` : "—";
 
-  const thumb = hand[4];
-  const index = hand[8];
-  const dx = (thumb.x - index.x) * video.videoWidth;
-  const dy = (thumb.y - index.y) * video.videoHeight;
-  const pinching = Math.hypot(dx, dy) < video.videoWidth * 0.055;
-  updatePlayground(hand, pinching);
+  const pinching = detectPinch(hand);
+  if (!pinching) {
+    handleGestureShortcut(category, nowMs);
+  }
+  updatePlayground(hand, pinching, nowMs);
 }
 
 function processFrame(now) {
@@ -138,7 +292,7 @@ function processFrame(now) {
     lastInferenceAt = now;
     try {
       inferenceContext.drawImage(video, 0, 0, inferenceCanvas.width, inferenceCanvas.height);
-      renderResult(recognizer.recognizeForVideo(inferenceCanvas, Math.round(now)));
+      renderResult(recognizer.recognizeForVideo(inferenceCanvas, Math.round(now)), now);
     } catch (error) {
       const message = `Gesture tracking stopped: ${error.message || "the camera frame could not be processed."}`;
       stopDemo();
@@ -171,7 +325,7 @@ function releaseResources() {
   cameraFrame.classList.remove("active");
   context.clearRect(0, 0, canvas.width, canvas.height);
   cursor.classList.remove("visible", "pinch");
-  previousPinch = false;
+  resetTrackingState();
   previousVideoTime = -1;
 }
 
@@ -204,22 +358,29 @@ function describeCameraError(error) {
 async function startDemo() {
   const requestId = ++sessionId;
   startButton.disabled = true;
-  setStatus("loading", "Requesting camera");
-  cameraNote.textContent = "Your browser will ask for camera permission. No audio is requested.";
+  setStatus("loading", "Starting camera & model");
+  cameraNote.textContent = "Initializing camera and loading on-device gesture model in parallel...";
 
   try {
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error("This browser does not provide camera access. Use a current browser over HTTPS.");
     }
 
-    const stream = await navigator.mediaDevices.getUserMedia({
+    const streamPromise = navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
-        width: { ideal: MAX_INFERENCE_WIDTH },
+        width: { ideal: 640 },
         height: { ideal: 480 },
+        frameRate: { ideal: 30 },
         facingMode: { ideal: "user" },
       },
     });
+    const visionPromise = import(TASKS_MODULE).then(async ({ FilesetResolver, GestureRecognizer }) => {
+      const vision = await FilesetResolver.forVisionTasks(TASKS_WASM);
+      return { vision, GestureRecognizer };
+    });
+
+    const stream = await streamPromise;
     if (requestId !== sessionId) {
       stream.getTracks().forEach((track) => track.stop());
       return;
@@ -230,11 +391,8 @@ async function startDemo() {
     await video.play();
     stopButton.disabled = false;
     setStatus("loading", "Loading gesture model");
-    cameraNote.textContent = "Loading MediaPipe on this device. The first visit may take a moment.";
 
-    const { FilesetResolver, GestureRecognizer } = await import(TASKS_MODULE);
-    if (requestId !== sessionId) return;
-    const vision = await FilesetResolver.forVisionTasks(TASKS_WASM);
+    const { vision, GestureRecognizer } = await visionPromise;
     if (requestId !== sessionId) return;
     const recognizerOptions = {
       runningMode: "VIDEO",
@@ -283,8 +441,8 @@ async function startDemo() {
     stopButton.disabled = false;
     setStatus("active", "Tracking on device");
     cameraNote.textContent = usedCpuFallback
-      ? "Using CPU inference. Move your index finger over a demo app and pinch to select it."
-      : "Move your index finger over an app or control and pinch to select it.";
+      ? "Using CPU inference. Small hand movements reach the entire workspace—pinch to click."
+      : "Small hand movements reach the entire workspace. Hover any app or taskbar icon and pinch to click.";
     lastInferenceAt = 0;
     animationFrame = requestAnimationFrame(processFrame);
   } catch (error) {
