@@ -1,5 +1,5 @@
-const TASKS_MODULE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2/vision_bundle.mjs";
-const TASKS_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2/wasm";
+const TASKS_MODULE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
+const TASKS_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm";
 const GESTURE_MODEL = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
 const MAX_INFERENCE_WIDTH = 320;
 const MAX_INFERENCE_HEIGHT = 240;
@@ -389,6 +389,7 @@ async function startDemo() {
     activeStream = stream;
     video.srcObject = stream;
     await video.play();
+    cameraFrame.classList.add("active");
     stopButton.disabled = false;
     setStatus("loading", "Loading gesture model");
 
