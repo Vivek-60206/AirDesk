@@ -1,101 +1,118 @@
+<div align="center">
+
+<img src="assets/website/airdesk-mark.svg" alt="AirDesk Logo" width="76" height="76" />
+
 # AirDesk
 
-### Your Desktop. Your Gestures. Your Control.
+### **Your Desktop. Your Gestures. Your Control.**
 
-AirDesk is a Windows desktop application that turns hand gestures into computer interactions using a webcam, computer vision, and gesture recognition.
+A touchless Windows desktop controller powered by real-time computer vision, adaptive filtering, and a safety-first PySide6 Control Center.
 
-Move the pointer, click, scroll, and control system volume without relying on a conventional mouse for every action.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-d6b779?style=for-the-badge&logo=githubpages&logoColor=10110f)](https://vivek-60206.github.io/AirDesk/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2011-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](docs/release-status.md)
+[![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)](#technology-stack)
+[![Tests](https://img.shields.io/badge/Core%20Suite-164%20Passed-2ea44f?style=for-the-badge)](#project-status)
 
-## What it does
+[Try Live Browser Demo](https://vivek-60206.github.io/AirDesk/) · [Architecture](docs/architecture.md) · [Gesture Guide](docs/gestures.md) · [Release Status](docs/release-status.md)
 
-- Real-time webcam-based hand tracking
-- Gesture-driven pointer movement
-- Pinch-based left click
-- Two-finger Victory gesture for scrolling
-- Thumb gestures for volume control
-- Closed-fist gesture for mute/unmute
-- Desktop Control Center with camera and interaction status
-- Pause/resume and Emergency Stop controls
+</div>
 
-## Gesture reference
+---
 
-| Gesture | Action |
+## Overview
+
+**AirDesk** transforms a standard webcam into a responsive, low-latency desktop controller—allowing you to move the cursor, click, double-click desktop shortcuts, drag windows, scroll, and adjust system audio without touching a physical mouse.
+
+All vision inference and desktop actions execute **100% locally** on your machine.
+
+---
+
+## Key Engineering Highlights
+
+| Capability | How AirDesk Solves It |
 |---|---|
-| Index Finger | Move cursor |
-| Pinch | Left click |
-| Victory (two fingers) | Scroll |
-| Thumb Up | Volume up |
-| Thumb Down | Volume down |
-| Closed Fist | Mute / unmute |
+| **Full-Screen & Taskbar Reach** | Maps a compact, ergonomically centered **44% × 44%** camera zone to the entire monitor so small hand movements reach every corner and the Windows taskbar without leaving the frame. |
+| **Zero-Jitter Precision + Zero-Lag Snap** | **One Euro adaptive filtering** keeps the cursor rock-steady over small taskbar icons while snapping instantaneously during fast hand sweeps. |
+| **Reliable Desktop Shortcut Opening** | Uses a **1.5s human-paced double-click window** and explicit OS double-click dispatch, paired with native Windows taskbar hit-testing so taskbar clicks never turn into accidental drags. |
+| **Low-Latency Concurrent Pipeline** | Initializes camera capture and MediaPipe inference concurrently with single-frame driver buffering (`BUFFERSIZE=1`) and a **30 FPS** PySide6 Control Center preview. |
+| **Safety-First Control Model** | Desktop actions start **OFF by default**, include a global **`F8`** pause/resume hotkey, a **3-finger suppression pose**, and a one-click **Emergency Stop**. |
 
-Gesture recognition and system actions are performed locally by the desktop application. Actual behaviour can depend on camera placement, lighting, and tracking conditions.
+---
 
-## Try the browser demo
+## Gesture Reference
 
-The public website includes an interactive camera demo for hand tracking, virtual cursor movement, and pinch clicks inside a simulated desktop workspace. Visitors can open demo apps and use their controls, but it does not control the visitor's operating system.
+| Gesture | Desktop Action | Category |
+|---|---|---|
+| **Index Finger** | Move cursor across full screen & taskbar | `Pointer` |
+| **Thumb–Index Pinch** | Left click, double-click shortcuts & window drag | `Click` |
+| **Victory (2 Fingers)** | Smooth native Windows wheel scrolling | `Navigation` |
+| **Thumb Up** | System volume up | `Audio` |
+| **Thumb Down** | System volume down | `Audio` |
+| **Closed Fist** | Mute / unmute system audio | `Audio` |
+| **Three Fingers** | Safety suppression pose (blocks accidental clicks) | `Safety` |
 
-- Website: <https://vivek-60206.github.io/AirDesk/>
-- Camera access starts only after the visitor presses **Start camera demo**.
-- The demo requests video only; it does not request microphone access.
-- Camera frames are processed on the visitor's device and are not uploaded by this demo. The pinned SDK bundle includes a Google logging endpoint, and Google's [MediaPipe privacy notice](https://developers.google.com/edge/mediapipe/solutions/privacy) describes usage and performance metrics sent by MediaPipe Tasks. The page loads the SDK and model from third-party hosts; its fonts use local system fonts.
-- Camera processing stops when the visitor presses **Stop** or leaves the page.
+> *Actual recognition accuracy depends on camera placement, lighting, and tracking conditions.*
 
-The browser demo is a showcase experience, not the native Windows application. Its website source is public under this repository's all-rights-reserved notice. The private production desktop source and system-control implementation remain in the separate private `AirDesk-Core` repository and are not part of this public project.
+---
 
-## Technology
+## Interactive Browser Demo
 
-- Python
-- OpenCV
-- MediaPipe
-- NumPy
-- PySide6
-- PyAutoGUI
-- scikit-learn
-- Pytest
+Experience AirDesk's hand tracking, virtual cursor, and pinch interactions directly in your browser without installing anything:
 
-## Project status
+- **Live URL:** <https://vivek-60206.github.io/AirDesk/>
+- **Opt-in Camera:** Video access starts only when you click **Start camera demo** and stops immediately on **Stop** or page exit.
+- **Video Only:** No microphone access is requested; frames are processed locally in your browser.
+- **Privacy Note:** The browser demo loads MediaPipe Tasks SDK; Google's [MediaPipe privacy notice](https://developers.google.com/edge/mediapipe/solutions/privacy) describes usage/performance metrics sent by the SDK.
 
-The Python source application has been launched and manually exercised on the developer's Windows machine. On 12 November 2026, the private core's automated suite passed 162 tests. Those implementation tests are not part of this public showcase repository.
+*The browser demo is a simulated showcase workspace and does not control your operating system.*
 
-The standalone PyInstaller executable is **not yet a verified release**. On the developer's Windows 11 system, the active Smart App Control / Code Integrity policy blocked the unsigned executable. A trusted signing and compatibility path still needs to be established.
+---
 
-No installer or executable is included in this public package at this stage.
+## Technology Stack
+
+- **Core & Vision:** Python 3.13, OpenCV, MediaPipe, NumPy, scikit-learn
+- **Desktop UI & Control:** PySide6 (Qt), PyAutoGUI, Windows User32 Hit-Testing
+- **Verification:** Pytest (`164` automated tests passing in the private core)
+
+---
+
+## Project Status
+
+- **Desktop Core:** Launched and manually verified on Windows 11 with `164` passing unit and lifecycle tests in the private `AirDesk-Core` repository.
+- **Public Showcase & Website:** Hosted via GitHub Actions on GitHub Pages (`.github/workflows/pages.yml`).
+- **Standalone Executable:** The unsigned PyInstaller candidate is not yet a public release due to Windows 11 Smart App Control policy; code-signing via MSIX is tracked in [Windows release status](docs/release-status.md).
+
+---
 
 ## Documentation
 
-- [Architecture](docs/architecture.md)
-- [Gesture guide](docs/gestures.md)
-- [Development and testing](docs/development.md)
-- [Windows release status](docs/release-status.md)
+- [Architecture Overview](docs/architecture.md)
+- [Gesture Guide](docs/gestures.md)
+- [Development & Testing](docs/development.md)
+- [Windows Release Status](docs/release-status.md)
 
-## Screenshots
+---
 
-Screenshots will be added here after the final public-facing UI captures are selected. No placeholder or fabricated product screenshots are included.
-
-## Website deployment
-
-The site is configured to deploy to GitHub Pages from `main` through `.github/workflows/pages.yml`. In repository settings, GitHub Pages must use **GitHub Actions** as its deployment source. After the first successful workflow run, the site is available at <https://vivek-60206.github.io/AirDesk/>.
-
-## Repository layout
+## Repository Structure
 
 ```text
 AirDesk/
-|-- .github/workflows/pages.yml
-|-- assets/
-|   `-- website/airdesk-mark.svg
-|-- docs/
-|-- release/README.md
-|-- scripts/validate_site.py
-|-- demo.css
-|-- demo.js
-|-- index.html
-|-- script.js
-|-- styles.css
-|-- LICENSE
-`-- README.md
+├── .github/workflows/pages.yml   # Automated GitHub Pages deployment
+├── assets/website/               # Brand mark & visual assets
+├── docs/                         # Architecture, gestures, and release docs
+├── scripts/validate_site.py      # HTML/asset/anchor validation script
+├── index.html                    # Showcase landing page & live demo
+├── styles.css                    # Showcase styling
+├── script.js                     # Navigation & interactive UI
+├── demo.css / demo.js            # Browser MediaPipe hand-tracking demo
+├── LICENSE                       # All rights reserved
+└── README.md
 ```
-## License
 
-All rights reserved. See [LICENSE](LICENSE).
+---
 
-This repository is a public product showcase and documentation package. It does not contain the private production source code.
+## License & Source Separation
+
+**All rights reserved.** See [LICENSE](LICENSE).
+
+This repository is the **public product showcase, live browser demo, and documentation** for AirDesk. The private production desktop source code and test suite remain in the separate private **`AirDesk-Core`** repository.
