@@ -19,6 +19,27 @@ A touchless Windows desktop controller powered by real-time computer vision, ada
 
 ---
 
+
+---
+
+## AirDesk in Action
+
+### The Touchless Desktop Experience
+
+Experience AirDesk through a full-quality project walkthrough showcasing real-time computer vision, gesture-based desktop interaction, cursor precision, click and drag controls, scrolling, audio management, and safety features.
+
+<div align="center">
+
+### ▶ [WATCH AIRDESK IN ACTION](https://github.com/Vivek-60206/AirDesk/releases/download/demo-v1.0/Linkdin_FinaL_Video.mp4)
+
+**[Watch the Project Film](https://github.com/Vivek-60206/AirDesk/releases/tag/demo-v1.0)** · **[Explore the Live Experience](https://vivek-60206.github.io/AirDesk/)**
+
+</div>
+
+> The full-resolution project video is hosted on GitHub Releases. Depending on your browser, opening the MP4 may start a download.
+
+---
+
 ## Overview
 
 **AirDesk** transforms a standard webcam into a responsive, low-latency desktop controller—allowing you to move the cursor, click, double-click desktop shortcuts, drag windows, scroll, and adjust system audio without touching a physical mouse.
