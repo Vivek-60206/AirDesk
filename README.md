@@ -30,9 +30,9 @@ Experience AirDesk through a full-quality project walkthrough showcasing real-ti
 
 <div align="center">
 
-### ▶ [WATCH AIRDESK IN ACTION](https://github.com/Vivek-60206/AirDesk/releases/download/demo-v1.0/Linkdin_FinaL_Video.mp4)
+### ▶ [WATCH AIRDESK IN ACTION](https://vivek-60206.github.io/AirDesk/#demonstration)
 
-**[Watch the Project Film](https://github.com/Vivek-60206/AirDesk/releases/tag/demo-v1.0)** · **[Explore the Live Experience](https://vivek-60206.github.io/AirDesk/)**
+[Experience AirDesk](https://vivek-60206.github.io/AirDesk/) · [View Original Video](https://github.com/Vivek-60206/AirDesk/releases/tag/demo-v1.0)
 
 </div>
 
