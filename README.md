@@ -30,7 +30,7 @@ Experience AirDesk through a full-quality project walkthrough showcasing real-ti
 
 <div align="center">
 
-### ▶ [WATCH AIRDESK IN ACTION](https://vivek-60206.github.io/AirDesk/#demonstration)
+### ▶ [WATCH AIRDESK IN ACTION](https://vivek-60206.github.io/AirDesk/?v=20261129#demonstration)
 
 [Experience AirDesk](https://vivek-60206.github.io/AirDesk/) · [View Original Video](https://github.com/Vivek-60206/AirDesk/releases/tag/demo-v1.0)
 
