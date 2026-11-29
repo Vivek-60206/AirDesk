@@ -1,375 +1,736 @@
-﻿<!DOCTYPE html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10110f">
-  <meta name="robots" content="index, follow">
-  <meta name="author" content="Vivek Jotva">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="AirDesk | Vivek Jotva">
-  <meta property="og:description" content="A Windows desktop application transforming hand gestures into intuitive computer interactions.">
-  <meta property="og:url" content="https://vivek-60206.github.io/AirDesk/">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="AirDesk | Vivek Jotva">
-  <meta name="twitter:description" content="Explore a different way to interact with your Windows desktop.">
-  <link rel="icon" type="image/svg+xml" href="assets/website/airdesk-mark.svg">
-  <meta name="description" content="AirDesk transforms hand gestures into intuitive Windows desktop interactions using real-time computer vision and gesture recognition.">
-  <title>AirDesk | Vivek Jotva</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="demo.css">
-  <script src="script.js" defer></script>
-  <script type="module" src="demo.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10110f">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Vivek Jotva">
+<meta name="description" content="AirDesk transforms hand gestures into intuitive Windows desktop interactions using real-time computer vision and gesture recognition.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AirDesk | Vivek Jotva">
+<meta property="og:description" content="A Windows desktop application transforming hand gestures into intuitive computer interactions.">
+<meta property="og:url" content="https://vivek-60206.github.io/AirDesk/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AirDesk | Vivek Jotva">
+<meta name="twitter:description" content="Explore a different way to interact with your Windows desktop.">
+<link rel="icon" type="image/svg+xml" href="assets/website/airdesk-mark.svg">
+<title>AirDesk | Vivek Jotva</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="demo.css">
+<script src="script.js" defer></script>
+<script type="module" src="demo.js"></script>
+<style>
+.airdesk-film{
+    margin-top:54px;
+    padding:clamp(20px,4vw,48px);
+    border:1px solid rgba(203,182,139,.32);
+    border-radius:14px;
+    background:linear-gradient(145deg,#1c1e19,#10110f 70%);
+    box-shadow:0 25px 65px rgba(0,0,0,.23);
+}
+.airdesk-film-heading{
+    text-align:center;
+    max-width:760px;
+    margin:0 auto 32px;
+}
+.airdesk-film-heading h3{
+    font-size:clamp(28px,4.5vw,48px);
+    line-height:1.15;
+    letter-spacing:-1.6px;
+    color:#f1efe9;
+    margin:14px 0;
+}
+.airdesk-film-heading h3 span{
+    color:#d3b781;
+}
+.airdesk-film-heading p{
+    color:#aaa79c;
+    font-size:14px;
+    line-height:1.9;
+}
+.airdesk-film-frame{
+    position:relative;
+    width:100%;
+    aspect-ratio:16/9;
+    overflow:hidden;
+    border:1px solid rgba(203,182,139,.35);
+    border-radius:10px;
+    background:radial-gradient(ellipse at center,#33291b,#090b0a 72%);
+    box-shadow:0 20px 55px rgba(0,0,0,.4);
+}
+.airdesk-film-frame video{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    background:#080908;
+}
+.airdesk-film-actions{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-top:28px;
+}
+.airdesk-film-actions a{
+    justify-content:center;
+}
+.airdesk-film-note{
+    margin:22px auto 0;
+    max-width:750px;
+    text-align:center;
+    color:#969388;
+    font-size:12px;
+    line-height:1.8;
+}
+.airdesk-film-note a{
+    color:#d3b781;
+    text-decoration:underline;
+    text-underline-offset:3px;
+}
+.airdesk-film-note a:hover{
+    color:#f1dbb1;
+}
+.airdesk-film-frame:focus-within{
+    outline:2px solid #d3b781;
+    outline-offset:4px;
+}
+@media(max-width:600px){
+    .airdesk-film{
+        margin-top:36px;
+        padding:18px;
+    }
+    .airdesk-film-heading{
+        margin-bottom:22px;
+    }
+    .airdesk-film-heading h3{
+        letter-spacing:-.7px;
+    }
+    .airdesk-film-actions{
+        flex-direction:column;
+    }
+    .airdesk-film-actions .button{
+        width:100%;
+    }
+}
+@media(prefers-reduced-motion:reduce){
+    .airdesk-film-actions .button{
+        transition:none;
+    }
+}
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
-  <header class="header">
-    <nav class="nav container">
-      <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"><i></i></span> AirDesk<span class="brand-dot">.</span></a>
-      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="primary-navigation" aria-expanded="false"><span></span><span></span></button>
-      <div class="nav-links" id="primary-navigation">
-        <a href="#experience">Experience</a>
-        <a href="#features">Features</a>
-        <a href="#gestures">Gestures</a>
-        <a href="#technology">Technology</a>
-        <a href="#live-demo">Try demo</a>
-        <a href="#download">Download</a>
-        <a class="nav-github" href="https://github.com/Vivek-60206/AirDesk" target="_blank" rel="noopener">GitHub ↗</a>
-      </div>
-    </nav>
-  </header>
+<a class="skip-link" href="#main-content">Skip to content</a>
 
-  <main id="main-content" tabindex="-1">
-    <section class="hero container" id="home">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="status-dot"></span> A NEW WAY TO INTERACT</div>
-        <h1>Your desktop.<br>Your gestures.<br><span>Your control.</span></h1>
-        <p class="hero-description">Move beyond traditional input. AirDesk transforms natural hand gestures into intuitive desktop interactions, powered by real-time computer vision.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#live-demo">Try the live demo <span>↗</span></a>
-          <a class="button button-quiet" href="https://github.com/Vivek-60206/AirDesk" target="_blank" rel="noopener">View on GitHub</a>
-        </div>
-        <div class="hero-meta"><span>WINDOWS DESKTOP APPLICATION</span><span class="meta-divider"></span><span>WEBCAM-BASED INTERACTION</span></div>
-      </div>
-      <div class="hero-art" aria-label="Abstract illustration of gesture-controlled interaction">
-        <div class="art-grid"></div>
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="orbit orbit-three"></div>
-        <div class="art-core"><span class="core-symbol" aria-hidden="true"><i></i></span><span class="core-caption">GESTURE<br>INTERFACE</span></div>
-        <div class="floating-chip chip-top"><span class="chip-dot"></span> HAND DETECTED</div>
-        <div class="floating-chip chip-bottom"><span>✳</span> NATURAL INTERACTION</div>
-        <div class="art-cross cross-one">+</div><div class="art-cross cross-two">+</div>
-        <span class="art-index">01 / INTERACTION</span>
-      </div>
-    </section>
+<header class="header">
+<nav class="nav container">
+<a class="brand" href="#home">
+<span class="brand-mark" aria-hidden="true"><i></i></span>
+AirDesk<span class="brand-dot">.</span>
+</a>
+<button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="primary-navigation" aria-expanded="false">
+<span></span><span></span>
+</button>
+<div class="nav-links" id="primary-navigation">
+<a href="#experience">Experience</a>
+<a href="#features">Features</a>
+<a href="#gestures">Gestures</a>
+<a href="#technology">Technology</a>
+<a href="#live-demo">Try demo</a>
+<a href="#demonstration">Project Film</a>
+<a href="#download">Download</a>
+<a class="nav-github" href="https://github.com/Vivek-60206/AirDesk" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+</div>
+</nav>
+</header>
 
-    <section class="ticker" aria-label="AirDesk capabilities">
-      <div class="ticker-track"><span>MOVE</span><i>✳</i><span>CLICK</span><i>✳</i><span>SCROLL</span><i>✳</i><span>CONTROL</span><i>✳</i><span>MOVE</span><i>✳</i><span>CLICK</span><i>✳</i><span>SCROLL</span><i>✳</i><span>CONTROL</span><i>✳</i></div>
-    </section>
+<main id="main-content" tabindex="-1">
 
-    <section class="section container" id="experience">
-      <div class="section-heading">
-        <div><span class="section-index">01 — THE EXPERIENCE</span><h2>Interaction,<br><span>reimagined.</span></h2></div>
-        <p class="section-intro">A webcam becomes the bridge between your movements and your computer. AirDesk interprets hand gestures and translates them into desktop actions.</p>
-      </div>
-      <div class="experience-panel">
-        <div class="experience-visual">
-          <div class="scan-line"></div><div class="scan-ring ring-a"></div><div class="scan-ring ring-b"></div>
-          <div class="scan-symbol">✳</div><span class="visual-label">REAL-TIME GESTURE RECOGNITION</span>
-        </div>
-        <div class="experience-content">
-          <span class="mini-label">HOW IT WORKS</span>
-          <div class="process-step"><span>01</span><div><h3>Capture</h3><p>Your webcam captures hand movements in real time.</p></div></div>
-          <div class="process-step"><span>02</span><div><h3>Recognize</h3><p>Computer vision identifies hand landmarks and gestures.</p></div></div>
-          <div class="process-step"><span>03</span><div><h3>Interact</h3><p>Recognized gestures trigger corresponding desktop actions.</p></div></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section feature-section" id="features">
-      <div class="container">
-        <div class="section-heading">
-          <div><span class="section-index">02 — CAPABILITIES</span><h2>Less clicking.<br><span>More control.</span></h2></div>
-          <p class="section-intro">A focused set of gesture-driven controls designed to make everyday desktop interaction more natural.</p>
-        </div>
-        <div class="feature-grid">
-          <article class="feature-card"><span class="feature-number">01</span><span class="feature-icon">↗</span><h3>Ergonomic pointer movement</h3><p>Maps a compact 44% × 44% camera zone with One Euro adaptive filtering so small hand movements reach every corner and the taskbar smoothly.</p></article>
-          <article class="feature-card"><span class="feature-number">02</span><span class="feature-icon">⌁</span><h3>Pinch click &amp; double-click</h3><p>Single click, 1.5s human-paced double-click for desktop shortcuts, and window dragging—while keeping taskbar clicks safe.</p></article>
-          <article class="feature-card"><span class="feature-number">03</span><span class="feature-icon">↕</span><h3>Gesture scrolling</h3><p>Smooth native Windows wheel scrolling with a two-finger Victory gesture.</p></article>
-          <article class="feature-card"><span class="feature-number">04</span><span class="feature-icon">＋</span><h3>Volume control</h3><p>Adjust system volume using thumb-up and thumb-down gestures.</p></article>
-          <article class="feature-card"><span class="feature-number">05</span><span class="feature-icon">◉</span><h3>Mute control</h3><p>Toggle system mute with a closed-fist gesture.</p></article>
-          <article class="feature-card"><span class="feature-number">06</span><span class="feature-icon">Ⅱ</span><h3>Safety controls</h3><p>Controls start disabled by default with global F8 pause/resume and one-click Emergency Stop.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section container" id="gestures">
-      <div class="section-heading">
-        <div><span class="section-index">03 — GESTURE LANGUAGE</span><h2>One gesture.<br><span>One action.</span></h2></div>
-        <p class="section-intro">The current gesture mapping keeps the interaction model direct and easy to understand.</p>
-      </div>
-      <div class="gesture-table">
-        <div class="gesture-row gesture-header"><span>GESTURE</span><span>DESKTOP ACTION</span><span>CONTROL</span></div>
-        <div class="gesture-row"><span class="gesture-name">Index Finger</span><span>Move cursor (full screen &amp; taskbar)</span><span class="action-tag">POINTER</span></div>
-        <div class="gesture-row"><span class="gesture-name">Pinch</span><span>Left click / double-click / drag</span><span class="action-tag">CLICK</span></div>
-        <div class="gesture-row"><span class="gesture-name">Victory · Two fingers</span><span>Scroll</span><span class="action-tag">NAVIGATION</span></div>
-        <div class="gesture-row"><span class="gesture-name">Thumb Up</span><span>Volume up</span><span class="action-tag">AUDIO</span></div>
-        <div class="gesture-row"><span class="gesture-name">Thumb Down</span><span>Volume down</span><span class="action-tag">AUDIO</span></div>
-        <div class="gesture-row"><span class="gesture-name">Closed Fist</span><span>Mute / unmute</span><span class="action-tag">AUDIO</span></div>
-      </div>
-      <p class="fine-print">Actual recognition and interaction can vary with camera placement, lighting and tracking conditions.</p>
-    </section>
-
-    <section class="section technology-section" id="technology">
-      <div class="container technology-layout">
-        <div><span class="section-index">04 — UNDER THE HOOD</span><h2>Built with purpose.<br><span>Engineered to interact.</span></h2><p class="section-intro">AirDesk combines computer vision, gesture recognition and desktop automation in a native Windows application.</p></div>
-        <div class="tech-list">
-          <div><span>01</span><strong>Python</strong><small>Application foundation</small></div>
-          <div><span>02</span><strong>OpenCV</strong><small>Visual processing</small></div>
-          <div><span>03</span><strong>MediaPipe</strong><small>Hand landmark tracking</small></div>
-          <div><span>04</span><strong>PySide6</strong><small>Desktop interface</small></div>
-          <div><span>05</span><strong>PyAutoGUI</strong><small>Desktop interaction</small></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section engineering-section" id="engineering">
-      <div class="container">
-        <div class="section-heading">
-          <div>
-            <span class="section-index">05 — ENGINEERING</span>
-            <h2>From hand movement<br><span>to desktop action.</span></h2>
-          </div>
-          <p class="section-intro">AirDesk connects computer vision, gesture interpretation and Windows desktop interaction in one native application.</p>
-        </div>
-
-        <div class="architecture-flow">
-          <article class="architecture-card">
-            <span>01 / INPUT</span>
-            <div class="architecture-icon">◎</div>
-            <h3>Webcam input</h3>
-            <p>Camera frames provide the visual input for hand tracking.</p>
-          </article>
-          <div class="architecture-arrow">→</div>
-          <article class="architecture-card">
-            <span>02 / TRACKING</span>
-            <div class="architecture-icon">⌖</div>
-            <h3>Hand tracking</h3>
-            <p>MediaPipe and computer vision identify hand landmarks.</p>
-          </article>
-          <div class="architecture-arrow">→</div>
-          <article class="architecture-card">
-            <span>03 / INTERPRETATION</span>
-            <div class="architecture-icon">✳</div>
-            <h3>Gesture recognition</h3>
-            <p>Recognized hand movements are mapped to supported gestures.</p>
-          </article>
-          <div class="architecture-arrow">→</div>
-          <article class="architecture-card">
-            <span>04 / OUTPUT</span>
-            <div class="architecture-icon">↗</div>
-            <h3>Desktop action</h3>
-            <p>Supported gestures trigger corresponding Windows controls.</p>
-          </article>
-        </div>
-
-        <div class="engineering-details">
-          <div>
-            <span class="mini-label">APPLICATION DESIGN</span>
-            <h3>A native Windows experience.</h3>
-            <p>AirDesk pairs a 30 FPS PySide6 Control Center with concurrent camera/model startup, single-frame driver buffering, and One Euro adaptive filtering. The public website is a separate product showcase, not the application itself.</p>
-          </div>
-          <div>
-            <span class="mini-label">INTERACTION SAFETY</span>
-            <h3>Control remains accessible.</h3>
-            <p>Desktop controls start disabled by default, with a global F8 pause/resume hotkey, Emergency Stop override, and 3-finger suppression pose—backed by 164 automated tests in the private core.</p>
-          </div>
-        </div>
-
-        <div class="engineering-links">
-          <a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/architecture.md">Explore architecture ↗</a>
-          <a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/gestures.md">Read gesture documentation ↗</a>
-          <a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/development.md">Development guide ↗</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section live-demo-section" id="live-demo">
-      <div class="container">
-        <div class="section-heading">
-          <div>
-            <span class="section-index">06 — INTERACTIVE WEB DEMO</span>
-            <h2>Move with your hand.<br><span>Try it in your browser.</span></h2>
-          </div>
-            <p class="section-intro">Try a desktop-style workspace in your browser. Move your index finger to guide the cursor, then pinch to open apps and use controls inside the simulation.</p>
-        </div>
-
-        <div class="live-demo-shell">
-          <div class="live-demo-heading">
-            <div><span class="live-demo-kicker">AIRDESK / WEB PLAYGROUND</span><h3>Gesture interaction</h3></div>
-            <span class="live-state" id="demo-state" data-state="idle"><i></i><span id="demo-state-text">Camera off</span></span>
-          </div>
-
-          <div class="live-demo-grid">
-            <div class="camera-column">
-              <div class="camera-frame" id="camera-frame">
-                <video id="camera-video" playsinline muted aria-label="Your mirrored camera preview"></video>
-                <canvas id="landmark-canvas" aria-hidden="true"></canvas>
-                <div class="camera-placeholder" id="camera-placeholder"><span class="camera-placeholder-icon">◎</span><strong>Your camera stays off until you start</strong><small>Allow camera access to try the browser demo.</small></div>
-                <span class="camera-frame-label">LOCAL CAMERA PREVIEW</span>
-              </div>
-              <p class="camera-consent-note">Camera frames stay on your device. MediaPipe’s privacy notice says its Tasks APIs send usage and performance metrics to Google. <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noopener">Privacy details</a>.</p>
-              <div class="camera-controls">
-                <button class="button button-primary" id="camera-start" type="button">Start camera demo</button>
-                <button class="button button-quiet" id="camera-stop" type="button" disabled>Stop</button>
-              </div>
-              <p class="camera-note" id="camera-note" role="status">Camera access is requested only after you press Start.</p>
-            </div>
-
-            <div class="playground-column">
-              <div class="playground-topline"><span>SIMULATED WORKSPACE</span><span>RUNS IN THIS PAGE</span></div>
-              <div class="gesture-playground" id="gesture-playground" aria-label="Gesture-controlled browser playground">
-                <div class="desktop-surface">
-                  <div class="desktop-menubar"><strong>◈ AirDesk</strong><span>Gesture workspace</span><span>● Local demo</span></div>
-                  <div class="desktop-icons" aria-label="Demo apps">
-                    <button class="desktop-icon" type="button" data-gesture-target data-desktop-action="open" data-window="notes"><span>▤</span><b>Notes</b></button>
-                    <button class="desktop-icon" type="button" data-gesture-target data-desktop-action="open" data-window="files"><span>▰</span><b>Files</b></button>
-                    <button class="desktop-icon" type="button" data-gesture-target data-desktop-action="open" data-window="settings"><span>⚙</span><b>Settings</b></button>
-                  </div>
-                  <div class="desktop-window" id="desktop-window" role="dialog" aria-modal="false" aria-labelledby="desktop-window-title" hidden>
-                    <div class="desktop-window-title"><strong id="desktop-window-title">Notes</strong><button type="button" data-gesture-target data-desktop-action="close" aria-label="Close window">×</button></div>
-                    <div class="desktop-window-content" id="desktop-window-content"></div>
-                  </div>
-                  <div class="desktop-taskbar">
-                    <button type="button" data-gesture-target data-desktop-action="start" aria-label="Toggle start menu">◈</button>
-                    <span>AirDesk gesture demo</span>
-                    <span id="desktop-taskbar-status">Ready</span>
-                  </div>
-                  <div class="desktop-instructions"><strong>Move your index finger</strong><span>Pinch an app to open it</span></div>
-                </div>
-                <div class="playground-cursor" id="playground-cursor" aria-hidden="true"><span></span></div>
-                <span class="playground-cursor-label" id="playground-cursor-label">VIRTUAL CURSOR</span>
-                <span class="playground-coordinates" id="playground-coordinates">X — / Y —</span>
-              </div>
-              <div class="gesture-readout">
-                <div><span>GESTURE</span><strong id="gesture-name">Waiting</strong></div>
-                <div><span>CONFIDENCE</span><strong id="gesture-confidence">—</strong></div>
-                <div><span>WEB CLICKS</span><strong id="gesture-click-count">0</strong></div>
-              </div>
-            </div>
-          </div>
-
-          <p class="demo-privacy"><strong>Privacy &amp; limits:</strong> camera frames are processed on your device and are not sent to Google by this demo. The page loads MediaPipe code and its gesture model from third-party Google/CDN hosts; the MediaPipe SDK includes a Google logging endpoint for usage and performance metrics. <a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noopener">Read MediaPipe’s privacy notice</a>. This is a desktop-style simulation: it only interacts with controls in this page and cannot control your real desktop or other apps.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section container" id="demonstration">
-  <div class="section-heading">
-    <div>
-      <span class="section-index">07 — PRODUCT PREVIEWS</span>
-      <h2>Experience AirDesk.<br><span>Before the first gesture.</span></h2>
-    </div>
-    <p class="section-intro">Explore illustrative previews of the desktop experience and gesture-control workflow.</p>
-  </div>
-
-  <div class="demo-gallery">
-    <article class="demo-card">
-      <div class="demo-visual control-preview">
-        <div class="preview-top"><span>● AIRDESK CONTROL CENTER</span><span>WINDOWS APP</span></div>
-        <div class="preview-layout">
-          <div class="preview-sidebar"><b>◈</b><i></i><i></i><i></i></div>
-          <div class="preview-main">
-            <span class="preview-label">DASHBOARD</span>
-            <strong>Welcome to AirDesk</strong>
-            <div class="preview-status"><span class="status-dot"></span> System ready</div>
-            <div class="preview-stats"><div><small>CAMERA</small><b>Ready</b></div><div><small>TRACKING</small><b>Active</b></div></div>
-            <div class="preview-button">PAUSE INTERACTION</div>
-          </div>
-        </div>
-        <span class="preview-tag">ILLUSTRATIVE PREVIEW</span>
-      </div>
-      <div class="demo-card-info"><h3>Control Center</h3><p>A desktop control experience for camera status, interaction and safety controls.</p></div>
-    </article>
-
-    <article class="demo-card">
-      <div class="demo-visual tracking-preview">
-        <div class="preview-top"><span>◉ HAND TRACKING</span><span>LIVE VIEW CONCEPT</span></div>
-        <div class="tracking-stage">
-          <div class="tracking-ring"></div>
-          <div class="tracking-hand">✋</div>
-          <span class="tracking-point point-one"></span><span class="tracking-point point-two"></span>
-          <span class="tracking-coordinate">X: 428&nbsp;&nbsp; Y: 216</span>
-          <span class="tracking-detected">HAND DETECTED</span>
-        </div>
-        <span class="preview-tag">ILLUSTRATIVE PREVIEW</span>
-      </div>
-      <div class="demo-card-info"><h3>Live Hand Tracking</h3><p>Visualize the hand-tracking concept behind natural webcam-based interaction.</p></div>
-    </article>
-
-    <article class="demo-card">
-      <div class="demo-visual gesture-preview">
-        <div class="preview-top"><span>✳ GESTURE ENGINE</span><span>INTERACTION MAP</span></div>
-        <div class="gesture-preview-list">
-          <div><span>☝</span><section><b>Index Finger</b><small>Pointer movement</small></section><strong>01</strong></div>
-          <div><span>👌</span><section><b>Pinch</b><small>Left click</small></section><strong>02</strong></div>
-          <div><span>✌</span><section><b>Victory</b><small>Scroll</small></section><strong>03</strong></div>
-          <div><span>👍</span><section><b>Thumb Up</b><small>Volume up</small></section><strong>04</strong></div>
-        </div>
-        <span class="preview-tag">GESTURE REFERENCE</span>
-      </div>
-      <div class="demo-card-info"><h3>Gesture Interaction</h3><p>Understand how recognized hand gestures map to everyday desktop actions.</p></div>
-    </article>
-  </div>
-
-  <p class="demo-disclaimer">These are illustrative website previews, not screenshots of the running AirDesk application.</p>
-
-  <div class="video-demo">
-    <div class="video-symbol">▶</div>
-    <div><span class="mini-label">PRODUCT WALKTHROUGH</span><h3>See AirDesk in motion.</h3><p>A recorded demonstration will be added after the application walkthrough is captured.</p></div>
-    <small>VIDEO COMING SOON</small>
-  </div>
+<section class="hero container" id="home">
+<div class="hero-copy">
+<div class="eyebrow">
+<span class="status-dot"></span>
+A NEW WAY TO INTERACT
+</div>
+<h1>Your desktop.<br>Your gestures.<br><span>Your control.</span></h1>
+<p class="hero-description">
+Move beyond traditional input. AirDesk transforms natural hand gestures into intuitive desktop interactions, powered by real-time computer vision.
+</p>
+<div class="hero-actions">
+<a class="button button-primary" href="#live-demo">Try the live demo <span>↗</span></a>
+<a class="button button-quiet" href="#demonstration">Watch Project Film</a>
+</div>
+<div class="hero-meta">
+<span>WINDOWS DESKTOP APPLICATION</span>
+<span class="meta-divider"></span>
+<span>WEBCAM-BASED INTERACTION</span>
+</div>
+</div>
+<div class="hero-art" aria-label="Abstract illustration of gesture-controlled interaction">
+<div class="art-grid"></div>
+<div class="orbit orbit-one"></div>
+<div class="orbit orbit-two"></div>
+<div class="orbit orbit-three"></div>
+<div class="art-core">
+<span class="core-symbol" aria-hidden="true"><i></i></span>
+<span class="core-caption">GESTURE<br>INTERFACE</span>
+</div>
+<div class="floating-chip chip-top"><span class="chip-dot"></span> HAND DETECTED</div>
+<div class="floating-chip chip-bottom"><span>✳</span> NATURAL INTERACTION</div>
+<div class="art-cross cross-one">+</div>
+<div class="art-cross cross-two">+</div>
+<span class="art-index">01 / INTERACTION</span>
+</div>
 </section>
 
-    <section class="download-section" id="download">
-  <div class="container download-content">
-    <span class="section-index">08 — WINDOWS RELEASE</span>
-    <h2>Built for Windows.<br><span>Preparing for release.</span></h2>
-    <p>AirDesk is a native Windows desktop application. A public download will be available after the standalone build passes release verification and its compatibility and signing path is established.</p>
-    <div class="release-panel">
-      <div class="release-panel-top">RELEASE STATUS <strong>IN DEVELOPMENT</strong></div>
-      <div><span>Application</span><b>Windows desktop</b></div>
-      <div><span>Distribution</span><b>Standalone release planned</b></div>
-      <div><span>Download</span><b>Not yet available</b></div>
-      <div><span>Verification</span><b>In progress</b></div>
-    </div>
-    <div class="requirements-panel">
-      <span class="mini-label">SYSTEM REQUIREMENTS</span>
-      <h3>Requirements will be published with the release.</h3>
-      <p>Supported Windows versions and hardware requirements will be confirmed after release testing.</p>
-    </div>
-    <div class="download-actions">
-      <a class="button button-primary" href="https://github.com/Vivek-60206/AirDesk" target="_blank" rel="noopener">Explore AirDesk on GitHub ↗</a>
-      <a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/release-status.md">Read release status ↗</a>
-    </div>
-  </div>
+<section class="ticker" aria-label="AirDesk capabilities">
+<div class="ticker-track">
+<span>MOVE</span><i>✳</i>
+<span>CLICK</span><i>✳</i>
+<span>SCROLL</span><i>✳</i>
+<span>CONTROL</span><i>✳</i>
+<span>MOVE</span><i>✳</i>
+<span>CLICK</span><i>✳</i>
+<span>SCROLL</span><i>✳</i>
+<span>CONTROL</span><i>✳</i>
+</div>
 </section>
-  </main>
 
-  <footer class="footer">
-    <div class="container footer-main">
-      <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"><i></i></span> AirDesk<span class="brand-dot">.</span></a>
-      <p>Your Desktop. Your Gestures. Your Control.</p>
-      <div class="footer-links">
-        <a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/architecture.md">Architecture</a>
-        <a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/gestures.md">Gesture guide</a>
-        <a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/development.md">Development</a>
-        <a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/release-status.md">Release status</a>
-        <a href="https://github.com/Vivek-60206/AirDesk" target="_blank" rel="noopener">GitHub ↗</a>
-      </div>
-    </div>
-    <div class="container footer-bottom"><span>© <span id="year"></span> AirDesk. All rights reserved.</span><span>BUILT FOR A DIFFERENT WAY TO INTERACT.</span></div>
-  </footer>
+<section class="section container" id="experience">
+<div class="section-heading">
+<div>
+<span class="section-index">01 — THE EXPERIENCE</span>
+<h2>Interaction,<br><span>reimagined.</span></h2>
+</div>
+<p class="section-intro">
+A webcam becomes the bridge between your movements and your computer. AirDesk interprets hand gestures and translates them into desktop actions.
+</p>
+</div>
+<div class="experience-panel">
+<div class="experience-visual">
+<div class="scan-line"></div>
+<div class="scan-ring ring-a"></div>
+<div class="scan-ring ring-b"></div>
+<div class="scan-symbol">✳</div>
+<span class="visual-label">REAL-TIME GESTURE RECOGNITION</span>
+</div>
+<div class="experience-content">
+<span class="mini-label">HOW IT WORKS</span>
+<div class="process-step">
+<span>01</span>
+<div>
+<h3>Capture</h3>
+<p>Your webcam captures hand movements in real time.</p>
+</div>
+</div>
+<div class="process-step">
+<span>02</span>
+<div>
+<h3>Recognize</h3>
+<p>Computer vision identifies hand landmarks and gestures.</p>
+</div>
+</div>
+<div class="process-step">
+<span>03</span>
+<div>
+<h3>Interact</h3>
+<p>Recognized gestures trigger corresponding desktop actions.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section feature-section" id="features">
+<div class="container">
+<div class="section-heading">
+<div>
+<span class="section-index">02 — CAPABILITIES</span>
+<h2>Less clicking.<br><span>More control.</span></h2>
+</div>
+<p class="section-intro">A focused set of gesture-driven controls designed to make everyday desktop interaction more natural.</p>
+</div>
+<div class="feature-grid">
+<article class="feature-card">
+<span class="feature-number">01</span>
+<span class="feature-icon">↗</span>
+<h3>Ergonomic pointer movement</h3>
+<p>Maps a compact 44% × 44% camera zone with One Euro adaptive filtering so small hand movements reach every corner and the taskbar smoothly.</p>
+</article>
+<article class="feature-card">
+<span class="feature-number">02</span>
+<span class="feature-icon">⌁</span>
+<h3>Pinch click &amp; double-click</h3>
+<p>Single click, 1.5s human-paced double-click for desktop shortcuts, and window dragging—while keeping taskbar clicks safe.</p>
+</article>
+<article class="feature-card">
+<span class="feature-number">03</span>
+<span class="feature-icon">↕</span>
+<h3>Gesture scrolling</h3>
+<p>Smooth native Windows wheel scrolling with a two-finger Victory gesture.</p>
+</article>
+<article class="feature-card">
+<span class="feature-number">04</span>
+<span class="feature-icon">＋</span>
+<h3>Volume control</h3>
+<p>Adjust system volume using thumb-up and thumb-down gestures.</p>
+</article>
+<article class="feature-card">
+<span class="feature-number">05</span>
+<span class="feature-icon">◉</span>
+<h3>Mute control</h3>
+<p>Toggle system mute with a closed-fist gesture.</p>
+</article>
+<article class="feature-card">
+<span class="feature-number">06</span>
+<span class="feature-icon">Ⅱ</span>
+<h3>Safety controls</h3>
+<p>Controls start disabled by default with global F8 pause/resume and one-click Emergency Stop.</p>
+</article>
+</div>
+</div>
+</section>
+
+<section class="section container" id="gestures">
+<div class="section-heading">
+<div>
+<span class="section-index">03 — GESTURE LANGUAGE</span>
+<h2>One gesture.<br><span>One action.</span></h2>
+</div>
+<p class="section-intro">The current gesture mapping keeps the interaction model direct and easy to understand.</p>
+</div>
+<div class="gesture-table">
+<div class="gesture-row gesture-header">
+<span>GESTURE</span>
+<span>DESKTOP ACTION</span>
+<span>CONTROL</span>
+</div>
+<div class="gesture-row">
+<span class="gesture-name">Index Finger</span>
+<span>Move cursor (full screen &amp; taskbar)</span>
+<span class="action-tag">POINTER</span>
+</div>
+<div class="gesture-row">
+<span class="gesture-name">Pinch</span>
+<span>Left click / double-click / drag</span>
+<span class="action-tag">CLICK</span>
+</div>
+<div class="gesture-row">
+<span class="gesture-name">Victory · Two fingers</span>
+<span>Scroll</span>
+<span class="action-tag">NAVIGATION</span>
+</div>
+<div class="gesture-row">
+<span class="gesture-name">Thumb Up</span>
+<span>Volume up</span>
+<span class="action-tag">AUDIO</span>
+</div>
+<div class="gesture-row">
+<span class="gesture-name">Thumb Down</span>
+<span>Volume down</span>
+<span class="action-tag">AUDIO</span>
+</div>
+<div class="gesture-row">
+<span class="gesture-name">Closed Fist</span>
+<span>Mute / unmute</span>
+<span class="action-tag">AUDIO</span>
+</div>
+</div>
+<p class="fine-print">
+Actual recognition and interaction can vary with camera placement, lighting and tracking conditions.
+</p>
+</section>
+
+<section class="section technology-section" id="technology">
+<div class="container technology-layout">
+<div>
+<span class="section-index">04 — UNDER THE HOOD</span>
+<h2>Built with purpose.<br><span>Engineered to interact.</span></h2>
+<p class="section-intro">AirDesk combines computer vision, gesture recognition and desktop automation in a native Windows application.</p>
+</div>
+<div class="tech-list">
+<div><span>01</span><strong>Python</strong><small>Application foundation</small></div>
+<div><span>02</span><strong>OpenCV</strong><small>Visual processing</small></div>
+<div><span>03</span><strong>MediaPipe</strong><small>Hand landmark tracking</small></div>
+<div><span>04</span><strong>PySide6</strong><small>Desktop interface</small></div>
+<div><span>05</span><strong>PyAutoGUI</strong><small>Desktop interaction</small></div>
+</div>
+</div>
+</section>
+
+<section class="section engineering-section" id="engineering">
+<div class="container">
+<div class="section-heading">
+<div>
+<span class="section-index">05 — ENGINEERING</span>
+<h2>From hand movement<br><span>to desktop action.</span></h2>
+</div>
+<p class="section-intro">AirDesk connects computer vision, gesture interpretation and Windows desktop interaction in one native application.</p>
+</div>
+
+<div class="architecture-flow">
+<article class="architecture-card">
+<span>01 / INPUT</span>
+<div class="architecture-icon">◎</div>
+<h3>Webcam input</h3>
+<p>Camera frames provide the visual input for hand tracking.</p>
+</article>
+<div class="architecture-arrow">→</div>
+<article class="architecture-card">
+<span>02 / TRACKING</span>
+<div class="architecture-icon">⌖</div>
+<h3>Hand tracking</h3>
+<p>MediaPipe and computer vision identify hand landmarks.</p>
+</article>
+<div class="architecture-arrow">→</div>
+<article class="architecture-card">
+<span>03 / INTERPRETATION</span>
+<div class="architecture-icon">✳</div>
+<h3>Gesture recognition</h3>
+<p>Recognized hand movements are mapped to supported gestures.</p>
+</article>
+<div class="architecture-arrow">→</div>
+<article class="architecture-card">
+<span>04 / OUTPUT</span>
+<div class="architecture-icon">↗</div>
+<h3>Desktop action</h3>
+<p>Supported gestures trigger corresponding Windows controls.</p>
+</article>
+</div>
+
+<div class="engineering-details">
+<div>
+<span class="mini-label">APPLICATION DESIGN</span>
+<h3>A native Windows experience.</h3>
+<p>AirDesk pairs a 30 FPS PySide6 Control Center with concurrent camera/model startup, single-frame driver buffering, and One Euro adaptive filtering. The public website is a separate product showcase, not the application itself.</p>
+</div>
+<div>
+<span class="mini-label">INTERACTION SAFETY</span>
+<h3>Control remains accessible.</h3>
+<p>Desktop controls start disabled by default, with a global F8 pause/resume hotkey, Emergency Stop override, and 3-finger suppression pose—backed by 164 automated tests in the private core.</p>
+</div>
+</div>
+
+<div class="engineering-links">
+<a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/architecture.md">Explore architecture ↗</a>
+<a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/gestures.md">Read gesture documentation ↗</a>
+<a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/development.md">Development guide ↗</a>
+</div>
+</div>
+</section>
+
+<section class="section live-demo-section" id="live-demo">
+<div class="container">
+<div class="section-heading">
+<div>
+<span class="section-index">06 — INTERACTIVE WEB DEMO</span>
+<h2>Move with your hand.<br><span>Try it in your browser.</span></h2>
+</div>
+<p class="section-intro">Try a desktop-style workspace in your browser. Move your index finger to guide the cursor, then pinch to open apps and use controls inside the simulation.</p>
+</div>
+
+<div class="live-demo-shell">
+<div class="live-demo-heading">
+<div>
+<span class="live-demo-kicker">AIRDESK / WEB PLAYGROUND</span>
+<h3>Gesture interaction</h3>
+</div>
+<span class="live-state" id="demo-state" data-state="idle">
+<i></i><span id="demo-state-text">Camera off</span>
+</span>
+</div>
+
+<div class="live-demo-grid">
+<div class="camera-column">
+<div class="camera-frame" id="camera-frame">
+<video id="camera-video" playsinline muted aria-label="Your mirrored camera preview"></video>
+<canvas id="landmark-canvas" aria-hidden="true"></canvas>
+<div class="camera-placeholder" id="camera-placeholder">
+<span class="camera-placeholder-icon">◎</span>
+<strong>Your camera stays off until you start</strong>
+<small>Allow camera access to try the browser demo.</small>
+</div>
+<span class="camera-frame-label">LOCAL CAMERA PREVIEW</span>
+</div>
+
+<p class="camera-consent-note">
+Camera frames stay on your device. MediaPipe’s privacy notice says its Tasks APIs send usage and performance metrics to Google.
+<a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noopener noreferrer">Privacy details</a>.
+</p>
+
+<div class="camera-controls">
+<button class="button button-primary" id="camera-start" type="button">Start camera demo</button>
+<button class="button button-quiet" id="camera-stop" type="button" disabled>Stop</button>
+</div>
+
+<p class="camera-note" id="camera-note" role="status">Camera access is requested only after you press Start.</p>
+</div>
+
+<div class="playground-column">
+<div class="playground-topline">
+<span>SIMULATED WORKSPACE</span>
+<span>RUNS IN THIS PAGE</span>
+</div>
+
+<div class="gesture-playground" id="gesture-playground" aria-label="Gesture-controlled browser playground">
+<div class="desktop-surface">
+<div class="desktop-menubar">
+<strong>◈ AirDesk</strong>
+<span>Gesture workspace</span>
+<span>● Local demo</span>
+</div>
+
+<div class="desktop-icons" aria-label="Demo apps">
+<button class="desktop-icon" type="button" data-gesture-target data-desktop-action="open" data-window="notes">
+<span>▤</span><b>Notes</b>
+</button>
+<button class="desktop-icon" type="button" data-gesture-target data-desktop-action="open" data-window="files">
+<span>▰</span><b>Files</b>
+</button>
+<button class="desktop-icon" type="button" data-gesture-target data-desktop-action="open" data-window="settings">
+<span>⚙</span><b>Settings</b>
+</button>
+</div>
+
+<div class="desktop-window" id="desktop-window" role="dialog" aria-modal="false" aria-labelledby="desktop-window-title" hidden>
+<div class="desktop-window-title">
+<strong id="desktop-window-title">Notes</strong>
+<button type="button" data-gesture-target data-desktop-action="close" aria-label="Close window">×</button>
+</div>
+<div class="desktop-window-content" id="desktop-window-content"></div>
+</div>
+
+<div class="desktop-taskbar">
+<button type="button" data-gesture-target data-desktop-action="start" aria-label="Toggle start menu">◈</button>
+<span>AirDesk gesture demo</span>
+<span id="desktop-taskbar-status">Ready</span>
+</div>
+
+<div class="desktop-instructions">
+<strong>Move your index finger</strong>
+<span>Pinch an app to open it</span>
+</div>
+</div>
+
+<div class="playground-cursor" id="playground-cursor" aria-hidden="true"><span></span></div>
+<span class="playground-cursor-label" id="playground-cursor-label">VIRTUAL CURSOR</span>
+<span class="playground-coordinates" id="playground-coordinates">X — / Y —</span>
+</div>
+
+<div class="gesture-readout">
+<div><span>GESTURE</span><strong id="gesture-name">Waiting</strong></div>
+<div><span>CONFIDENCE</span><strong id="gesture-confidence">—</strong></div>
+<div><span>WEB CLICKS</span><strong id="gesture-click-count">0</strong></div>
+</div>
+</div>
+</div>
+
+<p class="demo-privacy">
+<strong>Privacy &amp; limits:</strong>
+Camera frames are processed on your device and are not sent to Google by this demo. The page loads MediaPipe code and its gesture model from third-party Google/CDN hosts; the MediaPipe SDK includes a Google logging endpoint for usage and performance metrics.
+<a href="https://developers.google.com/edge/mediapipe/solutions/privacy" target="_blank" rel="noopener noreferrer">Read MediaPipe’s privacy notice</a>.
+This is a desktop-style simulation: it only interacts with controls in this page and cannot control your real desktop or other apps.
+</p>
+</div>
+</div>
+</section>
+
+<section class="section container" id="demonstration">
+<div class="section-heading">
+<div>
+<span class="section-index">07 — AIRDESK IN ACTION</span>
+<h2>Experience AirDesk.<br><span>See it in motion.</span></h2>
+</div>
+<p class="section-intro">
+Explore the interface concept and watch the recorded Windows desktop interaction experience.
+</p>
+</div>
+
+<div class="demo-gallery">
+<article class="demo-card">
+<div class="demo-visual control-preview">
+<div class="preview-top">
+<span>● AIRDESK CONTROL CENTER</span>
+<span>WINDOWS APP</span>
+</div>
+<div class="preview-layout">
+<div class="preview-sidebar">
+<b>◈</b><i></i><i></i><i></i>
+</div>
+<div class="preview-main">
+<span class="preview-label">DASHBOARD</span>
+<strong>Welcome to AirDesk</strong>
+<div class="preview-status"><span class="status-dot"></span> System ready</div>
+<div class="preview-stats">
+<div><small>CAMERA</small><b>Ready</b></div>
+<div><small>TRACKING</small><b>Active</b></div>
+</div>
+<div class="preview-button">PAUSE INTERACTION</div>
+</div>
+</div>
+<span class="preview-tag">ILLUSTRATIVE PREVIEW</span>
+</div>
+<div class="demo-card-info">
+<h3>Control Center</h3>
+<p>A desktop control experience for camera status, interaction and safety controls.</p>
+</div>
+</article>
+
+<article class="demo-card">
+<div class="demo-visual tracking-preview">
+<div class="preview-top">
+<span>◉ HAND TRACKING</span>
+<span>LIVE VIEW CONCEPT</span>
+</div>
+<div class="tracking-stage">
+<div class="tracking-ring"></div>
+<div class="tracking-hand">✋</div>
+<span class="tracking-point point-one"></span>
+<span class="tracking-point point-two"></span>
+<span class="tracking-coordinate">X: 428&nbsp;&nbsp; Y: 216</span>
+<span class="tracking-detected">HAND DETECTED</span>
+</div>
+<span class="preview-tag">ILLUSTRATIVE PREVIEW</span>
+</div>
+<div class="demo-card-info">
+<h3>Live Hand Tracking</h3>
+<p>Visualize the hand-tracking concept behind natural webcam-based interaction.</p>
+</div>
+</article>
+
+<article class="demo-card">
+<div class="demo-visual gesture-preview">
+<div class="preview-top">
+<span>✳ GESTURE ENGINE</span>
+<span>INTERACTION MAP</span>
+</div>
+<div class="gesture-preview-list">
+<div><span>☝</span><section><b>Index Finger</b><small>Pointer movement</small></section><strong>01</strong></div>
+<div><span>👌</span><section><b>Pinch</b><small>Left click</small></section><strong>02</strong></div>
+<div><span>✌</span><section><b>Victory</b><small>Scroll</small></section><strong>03</strong></div>
+<div><span>👍</span><section><b>Thumb Up</b><small>Volume up</small></section><strong>04</strong></div>
+</div>
+<span class="preview-tag">GESTURE REFERENCE</span>
+</div>
+<div class="demo-card-info">
+<h3>Gesture Interaction</h3>
+<p>Understand how recognized hand gestures map to everyday desktop actions.</p>
+</div>
+</article>
+</div>
+
+<p class="demo-disclaimer">
+These are illustrative website previews, not screenshots of the running AirDesk application.
+</p>
+
+<div class="airdesk-film">
+<div class="airdesk-film-heading">
+<span class="mini-label">OFFICIAL PROJECT FILM</span>
+<h3>AirDesk in Action.<br><span>The Touchless Desktop Experience.</span></h3>
+<p>
+Watch the project walkthrough highlighting webcam-powered gesture recognition, pointer movement, click and drag interactions, scrolling, system audio control, and safety features.
+</p>
+</div>
+
+<div class="airdesk-film-frame">
+<video
+id="airdesk-project-film"
+controls
+playsinline
+preload="none"
+aria-label="AirDesk in Action project film"
+>
+<source
+src="https://github.com/Vivek-60206/AirDesk/releases/download/demo-v1.0/Linkdin_FinaL_Video.mp4"
+type="video/mp4"
+>
+Your browser does not support HTML5 video.
+</video>
+</div>
+
+<div class="airdesk-film-actions">
+<a
+class="button button-primary"
+href="https://github.com/Vivek-60206/AirDesk/releases/tag/demo-v1.0"
+target="_blank"
+rel="noopener noreferrer"
+>
+View Project Film ↗
+</a>
+
+<a
+class="button button-quiet"
+href="https://github.com/Vivek-60206/AirDesk/releases/download/demo-v1.0/Linkdin_FinaL_Video.mp4"
+>
+Download Original Video
+</a>
+</div>
+
+<p class="airdesk-film-note">
+The original high-quality video is hosted on GitHub Releases.
+Some browsers may download the recording instead of streaming it.
+If playback is unavailable, use the
+<a href="https://github.com/Vivek-60206/AirDesk/releases/tag/demo-v1.0" target="_blank" rel="noopener noreferrer">project film release page</a>.
+</p>
+</div>
+</section>
+
+<section class="download-section" id="download">
+<div class="container download-content">
+<span class="section-index">08 — WINDOWS RELEASE</span>
+<h2>Built for Windows.<br><span>Preparing for release.</span></h2>
+<p>
+AirDesk is a native Windows desktop application. A public download will be available after the standalone build passes release verification and its compatibility and signing path is established.
+</p>
+
+<div class="release-panel">
+<div class="release-panel-top">RELEASE STATUS <strong>IN DEVELOPMENT</strong></div>
+<div><span>Application</span><b>Windows desktop</b></div>
+<div><span>Distribution</span><b>Standalone release planned</b></div>
+<div><span>Download</span><b>Not yet available</b></div>
+<div><span>Verification</span><b>In progress</b></div>
+</div>
+
+<div class="requirements-panel">
+<span class="mini-label">SYSTEM REQUIREMENTS</span>
+<h3>Requirements will be published with the release.</h3>
+<p>Supported Windows versions and hardware requirements will be confirmed after release testing.</p>
+</div>
+
+<div class="download-actions">
+<a class="button button-primary" href="https://github.com/Vivek-60206/AirDesk" target="_blank" rel="noopener noreferrer">Explore AirDesk on GitHub ↗</a>
+<a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/release-status.md">Read release status ↗</a>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer class="footer">
+<div class="container footer-main">
+<a class="brand" href="#home">
+<span class="brand-mark" aria-hidden="true"><i></i></span>
+AirDesk<span class="brand-dot">.</span>
+</a>
+<p>Your Desktop. Your Gestures. Your Control.</p>
+<div class="footer-links">
+<a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/architecture.md">Architecture</a>
+<a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/gestures.md">Gesture guide</a>
+<a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/development.md">Development</a>
+<a href="https://github.com/Vivek-60206/AirDesk/blob/main/docs/release-status.md">Release status</a>
+<a href="#demonstration">Project Film</a>
+<a href="https://github.com/Vivek-60206/AirDesk" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+</div>
+</div>
+<div class="container footer-bottom">
+<span>© <span id="year"></span> AirDesk. All rights reserved.</span>
+<span>BUILT FOR A DIFFERENT WAY TO INTERACT.</span>
+</div>
+</footer>
+
 </body>
 </html>
